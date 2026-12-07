@@ -54,6 +54,15 @@ export default function AdminLayout() {
             Lessons
           </NavLink>
 
+          <NavLink
+            to="/admin/questions"
+            className={({ isActive }) =>
+              isActive ? "admin-nav-link active" : "admin-nav-link"
+            }
+          >
+            Questions
+          </NavLink>
+
           <Link to="/learn" className="admin-view-site">
             View site
           </Link>

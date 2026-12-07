@@ -34,7 +34,7 @@ const CONTENT_TABLES = [
     table: "questions",
     label: "Questions",
     description: "Manage quiz questions and Daily Challenge content.",
-    path: null,
+    path: "/admin/questions",
   },
 ];
 
