@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
+import QuestionAnswersEditor from "./QuestionAnswersEditor";
 
 const QUESTION_TYPES = [
   ["multiple_choice", "Multiple choice"],
@@ -40,6 +41,7 @@ export default function QuestionsAdmin() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [answersBusy, setAnswersBusy] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -146,7 +148,7 @@ export default function QuestionsAdmin() {
   /* SAVE QUESTION METADATA — no answer/config writes yet */
   async function handleSubmit(event) {
     event.preventDefault();
-    if (saving || readOnly) return;
+    if (saving || answersBusy || readOnly) return;
 
     setError("");
     setMessage("");
@@ -204,7 +206,7 @@ export default function QuestionsAdmin() {
     setMessage(
       wasEditing
         ? "Question updated."
-        : "Question created. Edit it to add an image.",
+        : "Question created. Edit it to add answers and an image.",
     );
 
     if (!wasEditing && page !== 0) {
@@ -268,7 +270,7 @@ export default function QuestionsAdmin() {
               type="button"
               className="admin-text-button"
               onClick={resetForm}
-              disabled={saving}
+              disabled={saving || answersBusy}
             >
               {readOnly ? "Close" : "Cancel editing"}
             </button>
@@ -278,8 +280,8 @@ export default function QuestionsAdmin() {
         <form className="admin-form" onSubmit={handleSubmit}>
           <p className="admin-list-description">
             {readOnly
-              ? "Published questions are read-only in this first stage to protect live quizzes and Daily Challenges."
-              : "Draft and archive management only for now. Answers, lesson assignment and publishing validation will be added in the next stages."}
+              ? "Published questions remain read-only to protect live quizzes and Daily Challenges."
+              : "Draft and archive management. Edit a saved draft to manage its answers below. Lesson assignment and publishing will follow."}
           </p>
 
           <div className="admin-form-grid">
@@ -425,7 +427,7 @@ export default function QuestionsAdmin() {
             <button
               type="submit"
               className="admin-primary-action"
-              disabled={saving}
+              disabled={saving || answersBusy}
             >
               {saving
                 ? "Saving..."
@@ -436,6 +438,15 @@ export default function QuestionsAdmin() {
           )}
         </form>
       </section>
+
+      {editingQuestion && (
+        <QuestionAnswersEditor
+          key={editingQuestion.id}
+          question={editingQuestion}
+          onBusyChange={setAnswersBusy}
+          parentBusy={saving}
+        />
+      )}
 
       <section className="admin-section">
         <div className="admin-section-heading">
@@ -485,7 +496,7 @@ export default function QuestionsAdmin() {
                     type="button"
                     className="admin-secondary-action"
                     onClick={() => handleEdit(question)}
-                    disabled={saving}
+                    disabled={saving || answersBusy}
                   >
                     {EDITABLE_STATUSES.includes(question.status)
                       ? "Edit"
@@ -502,7 +513,7 @@ export default function QuestionsAdmin() {
             <button
               type="button"
               className="admin-secondary-action"
-              disabled={page === 0 || saving}
+              disabled={page === 0 || saving || answersBusy}
               onClick={() => setPage((current) => current - 1)}
             >
               Previous
@@ -513,7 +524,9 @@ export default function QuestionsAdmin() {
             <button
               type="button"
               className="admin-secondary-action"
-              disabled={(page + 1) * PAGE_SIZE >= total || saving}
+              disabled={
+                (page + 1) * PAGE_SIZE >= total || saving || answersBusy
+              }
               onClick={() => setPage((current) => current + 1)}
             >
               Next

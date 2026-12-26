@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
+import LessonQuestionsEditor from "./LessonQuestionsEditor";
 
 const EMPTY_FORM = {
   course_id: "",
@@ -646,6 +647,8 @@ export default function LessonsAdmin() {
           </form>
         )}
       </section>
+
+      <LessonQuestionsEditor lessons={lessons} />
 
       {/* ===================================================
           LESSON LIST

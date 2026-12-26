@@ -1,0 +1,79 @@
+.lesson-questions-editor {
+  display: grid;
+  gap: 18px;
+}
+.lesson-questions-editor .admin-section-heading {
+  margin-bottom: 0;
+}
+.lesson-questions-editor .admin-list-item {
+  align-items: flex-start;
+}
+.lesson-questions-preview h3 {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.lesson-questions-preview details {
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+.lesson-questions-preview summary {
+  cursor: pointer;
+  color: #1f5a5f;
+  font-weight: 700;
+}
+.lesson-questions-preview ul {
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+.lesson-questions-preview li {
+  margin: 6px 0;
+}
+.lesson-questions-preview strong {
+  color: #25613e;
+}
+.lesson-questions-header,
+.lesson-questions-actions,
+.lesson-questions-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lesson-questions-header,
+.lesson-questions-pagination {
+  justify-content: space-between;
+}
+.lesson-questions-header h3,
+.lesson-questions-bank h3 {
+  margin: 0;
+}
+.lesson-questions-actions {
+  flex-shrink: 0;
+}
+.lesson-questions-editor button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.lesson-questions-bank {
+  border-top: 1px solid rgba(6, 31, 49, 0.16);
+  padding-top: 20px;
+  display: grid;
+  gap: 16px;
+}
+.lesson-questions-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.lesson-questions-search button {
+  min-height: 46px;
+}
+@media (max-width: 680px) {
+  .lesson-questions-search {
+    grid-template-columns: 1fr;
+  }
+  .lesson-questions-actions {
+    max-width: 100%;
+  }
+}
