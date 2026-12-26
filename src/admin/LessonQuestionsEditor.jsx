@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { supabase } from "../lib/supabase";
-import "./LessonQuestionsEditor.css";
+import "/styles/LessonQuestionsEditor.css";
 
 const PAGE_SIZE = 20;
 const SUPPORTED_TYPES = ["multiple_choice", "true_false"];
