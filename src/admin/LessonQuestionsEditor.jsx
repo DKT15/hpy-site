@@ -12,11 +12,18 @@ function relation(value) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function lessonLabel(lesson) {
+function lessonLabel(lesson, lessons) {
   const course = relation(lesson.courses);
   const topic = relation(course?.topics);
+  const duplicateName = lessons.some(
+    (item) =>
+      item.id !== lesson.id &&
+      item.name === lesson.name &&
+      item.course_id === lesson.course_id,
+  );
   return (
     [topic?.name, course?.name, lesson.name].filter(Boolean).join(" → ") +
+    (duplicateName && lesson.slug ? ` / ${lesson.slug}` : "") +
     ` (${lesson.status})`
   );
 }
@@ -89,11 +96,17 @@ QuestionPreview.propTypes = {
   position: PropTypes.number,
 };
 
-export default function LessonQuestionsEditor({ lessons }) {
-  const [lessonId, setLessonId] = useState("");
+export default function LessonQuestionsEditor({
+  lessons,
+  lessonId,
+  onLessonChange,
+  lockedToEditor,
+  parentBusy,
+  onStateChange,
+}) {
   const [snapshot, setSnapshot] = useState(null);
   const [assigned, setAssigned] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!lessonId);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
@@ -116,6 +129,11 @@ export default function LessonQuestionsEditor({ lessons }) {
     !!currentSnapshot &&
     JSON.stringify(currentSnapshot.ids) !== JSON.stringify(currentIds);
   const selectedIds = new Set(currentIds);
+  const interactionBusy = saving || parentBusy;
+
+  useEffect(() => {
+    onStateChange({ lessonId, dirty, saving });
+  }, [lessonId, dirty, saving, onStateChange]);
 
   useEffect(() => {
     if (!lessonId) return;
@@ -205,30 +223,19 @@ export default function LessonQuestionsEditor({ lessons }) {
   }, [dirty]);
 
   function selectLesson(event) {
-    if (saving) return;
+    if (interactionBusy || lockedToEditor) return;
     if (
       dirty &&
       !window.confirm("Discard unsaved question assignment changes?")
     )
       return;
-    const id = event.target.value;
-    setSnapshot(null);
-    setAssigned([]);
-    setLessonId(id);
-    setLoading(!!id);
-    setLoadError("");
-    setError("");
-    setMessage("");
-    setSearchInput("");
-    setSearch("");
-    setPage(0);
-    setBank([]);
-    setBankTotal(0);
-    setBankError("");
+    // The parent keys this component by lesson ID. Switching lessons
+    // remounts it with a clean snapshot, search and assignment state.
+    onLessonChange(event.target.value);
   }
 
   function changeAssignments(next) {
-    if (!editable || saving) return;
+    if (!editable || interactionBusy) return;
     setAssigned(next);
     setMessage("");
     setError("");
@@ -255,7 +262,7 @@ export default function LessonQuestionsEditor({ lessons }) {
   }
 
   async function saveAssignments() {
-    if (!editable || saving || !dirty) return;
+    if (!editable || interactionBusy || !dirty) return;
     setSaving(true);
     setError("");
     setMessage("");
@@ -302,20 +309,27 @@ export default function LessonQuestionsEditor({ lessons }) {
         </div>
       </div>
       <div className="admin-field">
-        <label htmlFor="lesson-questions-select">Choose a lesson</label>
+        <label htmlFor="lesson-questions-select">
+          {lockedToEditor ? "Lesson being edited" : "Choose a lesson"}
+        </label>
         <select
           id="lesson-questions-select"
           value={lessonId}
           onChange={selectLesson}
-          disabled={saving}
+          disabled={interactionBusy || lockedToEditor}
         >
           <option value="">Select a lesson</option>
           {lessons.map((lesson) => (
             <option value={lesson.id} key={lesson.id}>
-              {lessonLabel(lesson)}
+              {lessonLabel(lesson, lessons)}
             </option>
           ))}
         </select>
+        {lockedToEditor && (
+          <small>
+            Close the lesson editor above to choose a different lesson.
+          </small>
+        )}
       </div>
       {!lessonId && (
         <p className="admin-list-description">
@@ -352,7 +366,7 @@ export default function LessonQuestionsEditor({ lessons }) {
               <button
                 type="button"
                 className="admin-text-button"
-                disabled={saving}
+                disabled={interactionBusy}
                 onClick={() => {
                   if (
                     !dirty ||
@@ -380,7 +394,7 @@ export default function LessonQuestionsEditor({ lessons }) {
                         type="button"
                         className="admin-secondary-action"
                         aria-label={`Move question ${index + 1} up`}
-                        disabled={saving || index === 0}
+                        disabled={interactionBusy || index === 0}
                         onClick={() => move(index, -1)}
                       >
                         ↑
@@ -389,7 +403,9 @@ export default function LessonQuestionsEditor({ lessons }) {
                         type="button"
                         className="admin-secondary-action"
                         aria-label={`Move question ${index + 1} down`}
-                        disabled={saving || index === assigned.length - 1}
+                        disabled={
+                          interactionBusy || index === assigned.length - 1
+                        }
                         onClick={() => move(index, 1)}
                       >
                         ↓
@@ -397,7 +413,7 @@ export default function LessonQuestionsEditor({ lessons }) {
                       <button
                         type="button"
                         className="admin-secondary-action"
-                        disabled={saving}
+                        disabled={interactionBusy}
                         onClick={() =>
                           changeAssignments(
                             assigned.filter((item) => item.id !== question.id),
@@ -433,7 +449,7 @@ export default function LessonQuestionsEditor({ lessons }) {
                 <button
                   type="button"
                   className="admin-primary-action"
-                  disabled={saving || !dirty}
+                  disabled={interactionBusy || !dirty}
                   onClick={saveAssignments}
                 >
                   {saving ? "Saving..." : "Save question assignments"}
@@ -442,7 +458,7 @@ export default function LessonQuestionsEditor({ lessons }) {
                   <button
                     type="button"
                     className="admin-secondary-action"
-                    disabled={saving}
+                    disabled={interactionBusy}
                     onClick={() => changeAssignments(currentSnapshot.questions)}
                   >
                     Discard changes
@@ -509,7 +525,9 @@ export default function LessonQuestionsEditor({ lessons }) {
                                 <button
                                   type="button"
                                   className="admin-secondary-action"
-                                  disabled={saving || alreadyAdded || !ready}
+                                  disabled={
+                                    interactionBusy || alreadyAdded || !ready
+                                  }
                                   onClick={() => add(question)}
                                 >
                                   {alreadyAdded ? "Assigned" : "Add question"}
@@ -555,4 +573,9 @@ export default function LessonQuestionsEditor({ lessons }) {
 
 LessonQuestionsEditor.propTypes = {
   lessons: PropTypes.arrayOf(PropTypes.object).isRequired,
+  lessonId: PropTypes.string.isRequired,
+  onLessonChange: PropTypes.func.isRequired,
+  lockedToEditor: PropTypes.bool.isRequired,
+  parentBusy: PropTypes.bool.isRequired,
+  onStateChange: PropTypes.func.isRequired,
 };

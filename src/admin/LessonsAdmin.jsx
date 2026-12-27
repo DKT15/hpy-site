@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabase";
 
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
+import {
+  useContentDeletion,
+  ContentDeleteAction,
+  ContentDeleteNotice,
+} from "./ContentDeleteAction";
 import LessonQuestionsEditor from "./LessonQuestionsEditor";
 
 const EMPTY_FORM = {
@@ -42,11 +47,28 @@ export default function LessonsAdmin() {
 
   const [editingId, setEditingId] = useState(null);
 
+  const [selectedLessonId, setSelectedLessonId] = useState("");
+
+  const [assignmentState, setAssignmentState] = useState({
+    lessonId: "",
+    dirty: false,
+    saving: false,
+  });
+
+  const assignmentsDirty =
+    assignmentState.lessonId === selectedLessonId && assignmentState.dirty;
+
+  const assignmentsSaving =
+    assignmentState.lessonId === selectedLessonId && assignmentState.saving;
+
   const [editingImageUrl, setEditingImageUrl] = useState(null);
 
   const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
+
+  const deletion = useContentDeletion("lesson");
+  const deleting = !!deletion.deletingId;
 
   const [error, setError] = useState("");
 
@@ -189,6 +211,19 @@ export default function LessonsAdmin() {
   }
 
   function handleEdit(lesson) {
+    if (saving || assignmentsSaving || deleting) return;
+
+    if (
+      assignmentsDirty &&
+      selectedLessonId !== lesson.id &&
+      !window.confirm(
+        "Discard unsaved question assignment changes and edit another lesson?",
+      )
+    ) {
+      return;
+    }
+
+    setSelectedLessonId(lesson.id);
     setEditingId(lesson.id);
 
     setEditingImageUrl(lesson.image_url ?? null);
@@ -262,6 +297,16 @@ export default function LessonsAdmin() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    if (saving || assignmentsSaving || deleting) return;
+
+    if (assignmentsDirty) {
+      setError(
+        "Save or discard your question assignments below before saving the lesson details.",
+      );
+      setMessage("");
+      return;
+    }
+
     setSaving(true);
     setError("");
     setMessage("");
@@ -312,6 +357,16 @@ export default function LessonsAdmin() {
 
     if (!Number.isInteger(sortOrder)) {
       setError("Sort order must be a whole number.");
+
+      setSaving(false);
+
+      return;
+    }
+
+    if (form.status === "published" && !editingId) {
+      setError(
+        "Create the lesson as a draft first, then assign published questions.",
+      );
 
       setSaving(false);
 
@@ -376,6 +431,8 @@ export default function LessonsAdmin() {
 
       if (saveError.code === "23505") {
         setError("That slug is already being used by another lesson.");
+      } else if (saveError.code === "P1301") {
+        setError(saveError.message || "The lesson is not ready to publish.");
       } else {
         setError("Could not save the lesson.");
       }
@@ -385,10 +442,17 @@ export default function LessonsAdmin() {
       return;
     }
 
+    const previouslySavedLesson = lessons.find(
+      (lesson) => lesson.id === editingId,
+    );
+
     setMessage(
       editingId
-        ? "Lesson updated."
-        : "Lesson created. Edit it to add an image.",
+        ? form.status === "published" &&
+          previouslySavedLesson?.status !== "published"
+          ? "Lesson published."
+          : "Lesson updated."
+        : "Lesson created. Assign questions below, or edit it to add an image.",
     );
 
     setEditingId(null);
@@ -604,6 +668,11 @@ export default function LessonsAdmin() {
 
                 <option value="archived">Archived</option>
               </select>
+
+              <small>
+                Create a draft first. Save at least one published question in
+                Lesson questions below before publishing the lesson.
+              </small>
             </div>
 
             {/* ===============================================
@@ -629,14 +698,22 @@ export default function LessonsAdmin() {
               </div>
             )}
 
-            {error && <p className="admin-message error">{error}</p>}
+            {error && (
+              <p className="admin-message error" role="alert">
+                {error}
+              </p>
+            )}
 
-            {message && <p className="admin-message success">{message}</p>}
+            {message && (
+              <p className="admin-message success" role="status">
+                {message}
+              </p>
+            )}
 
             <button
               type="submit"
               className="admin-primary-action"
-              disabled={saving}
+              disabled={saving || assignmentsSaving || deleting}
             >
               {saving
                 ? "Saving..."
@@ -644,11 +721,25 @@ export default function LessonsAdmin() {
                   ? "Save changes"
                   : "Create lesson"}
             </button>
+            {assignmentsDirty && (
+              <small role="status">
+                Save or discard the unsaved question assignments below before
+                saving lesson details.
+              </small>
+            )}
           </form>
         )}
       </section>
 
-      <LessonQuestionsEditor lessons={lessons} />
+      <LessonQuestionsEditor
+        key={selectedLessonId || "no-lesson"}
+        lessons={lessons}
+        lessonId={selectedLessonId}
+        onLessonChange={setSelectedLessonId}
+        lockedToEditor={!!editingId}
+        parentBusy={saving || deleting}
+        onStateChange={setAssignmentState}
+      />
 
       {/* ===================================================
           LESSON LIST
@@ -666,6 +757,8 @@ export default function LessonsAdmin() {
             {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
           </p>
         </div>
+
+        <ContentDeleteNotice deletion={deletion} editing={!!editingId} />
 
         {lessons.length === 0 ? (
           <div className="admin-empty-state">
@@ -719,9 +812,26 @@ export default function LessonsAdmin() {
                       type="button"
                       className="admin-secondary-action"
                       onClick={() => handleEdit(lesson)}
+                      disabled={saving || assignmentsSaving || deleting}
                     >
                       Edit
                     </button>
+                    <ContentDeleteAction
+                      deletion={deletion}
+                      item={lesson}
+                      disabled={
+                        saving ||
+                        !!editingId ||
+                        assignmentsDirty ||
+                        assignmentsSaving
+                      }
+                      onDeleted={(id) => {
+                        setLessons((current) =>
+                          current.filter((value) => value.id !== id),
+                        );
+                        if (selectedLessonId === id) setSelectedLessonId("");
+                      }}
+                    />
                   </div>
                 </article>
               );

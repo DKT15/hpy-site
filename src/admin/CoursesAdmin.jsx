@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabase";
 
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
+import {
+  useContentDeletion,
+  ContentDeleteAction,
+  ContentDeleteNotice,
+} from "./ContentDeleteAction";
 
 const EMPTY_FORM = {
   topic_id: "",
@@ -36,6 +41,9 @@ export default function CoursesAdmin() {
   const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
+
+  const deletion = useContentDeletion("course");
+  const deleting = !!deletion.deletingId;
 
   const [error, setError] = useState("");
 
@@ -165,6 +173,7 @@ export default function CoursesAdmin() {
   }
 
   function handleEdit(course) {
+    if (saving || deleting) return;
     setEditingId(course.id);
 
     setEditingImageUrl(course.image_url ?? null);
@@ -235,6 +244,7 @@ export default function CoursesAdmin() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (saving || deleting) return;
 
     setSaving(true);
     setError("");
@@ -557,7 +567,7 @@ export default function CoursesAdmin() {
             <button
               type="submit"
               className="admin-primary-action"
-              disabled={saving}
+              disabled={saving || deleting}
             >
               {saving
                 ? "Saving..."
@@ -585,6 +595,8 @@ export default function CoursesAdmin() {
             {courses.length} {courses.length === 1 ? "course" : "courses"}
           </p>
         </div>
+
+        <ContentDeleteNotice deletion={deletion} editing={!!editingId} />
 
         {courses.length === 0 ? (
           <div className="admin-empty-state">
@@ -627,9 +639,20 @@ export default function CoursesAdmin() {
                     type="button"
                     className="admin-secondary-action"
                     onClick={() => handleEdit(course)}
+                    disabled={saving || deleting}
                   >
                     Edit
                   </button>
+                  <ContentDeleteAction
+                    deletion={deletion}
+                    item={course}
+                    disabled={saving || !!editingId}
+                    onDeleted={() =>
+                      setCourses((current) =>
+                        current.filter((value) => value.id !== course.id),
+                      )
+                    }
+                  />
                 </div>
               </article>
             ))}

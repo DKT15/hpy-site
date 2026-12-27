@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
 import QuestionAnswersEditor from "./QuestionAnswersEditor";
+import {
+  useContentDeletion,
+  ContentDeleteAction,
+  ContentDeleteNotice,
+} from "./ContentDeleteAction";
 
 const QUESTION_TYPES = [
   ["multiple_choice", "Multiple choice"],
@@ -15,6 +20,7 @@ const QUESTION_TYPES = [
   ["timeline_position", "Timeline position"],
   ["short_answer", "Short answer"],
 ];
+const SUPPORTED_TYPES = ["multiple_choice", "true_false"];
 
 const EMPTY_FORM = {
   question_type: "multiple_choice",
@@ -42,6 +48,10 @@ export default function QuestionsAdmin() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [answersBusy, setAnswersBusy] = useState(false);
+  const [publishingId, setPublishingId] = useState(null);
+  const deletion = useContentDeletion("question");
+  const deleting = !!deletion.deletingId;
+  const [publishFeedback, setPublishFeedback] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -100,6 +110,7 @@ export default function QuestionsAdmin() {
   }
 
   function handleEdit(question) {
+    if (saving || answersBusy || publishingId || deleting) return;
     setEditingQuestion(question);
     setForm({
       question_type: question.question_type,
@@ -148,7 +159,7 @@ export default function QuestionsAdmin() {
   /* SAVE QUESTION METADATA — no answer/config writes yet */
   async function handleSubmit(event) {
     event.preventDefault();
-    if (saving || answersBusy || readOnly) return;
+    if (saving || answersBusy || publishingId || deleting || readOnly) return;
 
     setError("");
     setMessage("");
@@ -160,12 +171,14 @@ export default function QuestionsAdmin() {
       setError("Question prompt is required.");
       return;
     }
-    if (!QUESTION_TYPES.some(([value]) => value === form.question_type)) {
-      setError("Choose a valid question type.");
+    if (!editingId && !SUPPORTED_TYPES.includes(form.question_type)) {
+      setError("Choose multiple choice or true / false.");
       return;
     }
     if (!EDITABLE_STATUSES.includes(form.status)) {
-      setError("Publishing will be enabled after answer validation is ready.");
+      setError(
+        "Use Publish in the question bank to validate and publish a saved draft.",
+      );
       return;
     }
 
@@ -215,6 +228,70 @@ export default function QuestionsAdmin() {
       await loadQuestions(page);
     }
     setSaving(false);
+  }
+
+  /* PUBLISH THE SAVED DRAFT — validate everything on the server. */
+  async function handlePublish(question) {
+    if (
+      saving ||
+      answersBusy ||
+      publishingId ||
+      deleting ||
+      editingId ||
+      question.status !== "draft" ||
+      !SUPPORTED_TYPES.includes(question.question_type)
+    )
+      return;
+
+    if (
+      !window.confirm(
+        "Publish this saved question? Its details and answers will become read-only in the admin dashboard.",
+      )
+    )
+      return;
+
+    setPublishingId(question.id);
+    setPublishFeedback(null);
+
+    try {
+      const { error: publishError } = await supabase.rpc(
+        "admin_publish_question",
+        {
+          p_question_id: question.id,
+        },
+      );
+
+      if (publishError) {
+        console.error("Could not publish question:", publishError);
+        setPublishFeedback({
+          id: question.id,
+          type: "error",
+          message: publishError.message || "Could not publish the question.",
+        });
+        return;
+      }
+
+      setQuestions((current) =>
+        current.map((item) =>
+          item.id === question.id ? { ...item, status: "published" } : item,
+        ),
+      );
+      setPublishFeedback({
+        id: question.id,
+        type: "success",
+        message: "Question published.",
+      });
+    } catch (exception) {
+      console.error("Could not confirm publication:", exception);
+      setPublishFeedback({
+        id: question.id,
+        type: "error",
+        message:
+          "Could not confirm publication. Refresh the question bank before retrying.",
+      });
+    } finally {
+      setPublishingId(null);
+    }
   }
 
   if (loading) return <AppLoading message="Loading questions..." />;
@@ -281,7 +358,7 @@ export default function QuestionsAdmin() {
           <p className="admin-list-description">
             {readOnly
               ? "Published questions remain read-only to protect live quizzes and Daily Challenges."
-              : "Draft and archive management. Edit a saved draft to manage its answers below. Lesson assignment and publishing will follow."}
+              : "Create a draft, save its answers, then close the editor and publish it from the question bank."}
           </p>
 
           <div className="admin-form-grid">
@@ -296,14 +373,25 @@ export default function QuestionsAdmin() {
                 disabled={!!editingId || saving}
                 required
               >
-                {QUESTION_TYPES.map(([value, label]) => (
+                {QUESTION_TYPES.filter(
+                  ([value]) =>
+                    SUPPORTED_TYPES.includes(value) ||
+                    (editingId && value === form.question_type),
+                ).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
+                    {!SUPPORTED_TYPES.includes(value)
+                      ? " (future version)"
+                      : ""}
                   </option>
                 ))}
               </select>
-              {editingId && (
-                <small>Type is fixed after creation in this stage.</small>
+              {editingId ? (
+                <small>Type is fixed after creation.</small>
+              ) : (
+                <small>
+                  Both types can include an optional question image.
+                </small>
               )}
             </div>
             <div className="admin-field">
@@ -316,7 +404,7 @@ export default function QuestionsAdmin() {
               >
                 <option value="draft">Draft</option>
                 <option value="published" disabled>
-                  Published (requires validation)
+                  Published
                 </option>
                 <option value="archived">Archived</option>
               </select>
@@ -365,8 +453,8 @@ export default function QuestionsAdmin() {
               Eligible for the Daily Challenge
             </label>
             <small>
-              Eligibility is stored now, but a draft or archived question cannot
-              be selected for the Daily Challenge.
+              Eligible questions may enter the Daily Challenge pool once
+              published. Leave this unchecked for test questions.
             </small>
           </div>
 
@@ -427,7 +515,7 @@ export default function QuestionsAdmin() {
             <button
               type="submit"
               className="admin-primary-action"
-              disabled={saving || answersBusy}
+              disabled={saving || answersBusy || !!publishingId || deleting}
             >
               {saving
                 ? "Saving..."
@@ -444,7 +532,7 @@ export default function QuestionsAdmin() {
           key={editingQuestion.id}
           question={editingQuestion}
           onBusyChange={setAnswersBusy}
-          parentBusy={saving}
+          parentBusy={saving || !!publishingId || deleting}
         />
       )}
 
@@ -458,6 +546,14 @@ export default function QuestionsAdmin() {
             {total} {total === 1 ? "question" : "questions"}
           </p>
         </div>
+
+        {editingId && (
+          <p className="admin-list-description">
+            Finish saving your work and close the editor before publishing a
+            question.
+          </p>
+        )}
+        <ContentDeleteNotice deletion={deletion} editing={!!editingId} />
 
         {questions.length === 0 ? (
           <div className="admin-empty-state">
@@ -483,7 +579,20 @@ export default function QuestionsAdmin() {
                   </div>
                   <p className="admin-list-slug">
                     {getTypeLabel(question.question_type)}
+                    {!SUPPORTED_TYPES.includes(question.question_type)
+                      ? " · Future version"
+                      : ""}
                   </p>
+                  {publishFeedback?.id === question.id && (
+                    <p
+                      className={`admin-message ${publishFeedback.type}`}
+                      role={
+                        publishFeedback.type === "error" ? "alert" : "status"
+                      }
+                    >
+                      {publishFeedback.message}
+                    </p>
+                  )}
                 </div>
                 <div className="admin-list-meta">
                   <span>
@@ -496,12 +605,47 @@ export default function QuestionsAdmin() {
                     type="button"
                     className="admin-secondary-action"
                     onClick={() => handleEdit(question)}
-                    disabled={saving || answersBusy}
+                    disabled={
+                      saving || answersBusy || !!publishingId || deleting
+                    }
                   >
                     {EDITABLE_STATUSES.includes(question.status)
                       ? "Edit"
                       : "View"}
                   </button>
+                  {question.status === "draft" &&
+                    SUPPORTED_TYPES.includes(question.question_type) && (
+                      <button
+                        type="button"
+                        className="admin-primary-action"
+                        onClick={() => handlePublish(question)}
+                        disabled={
+                          saving ||
+                          answersBusy ||
+                          !!publishingId ||
+                          !!editingId ||
+                          deleting
+                        }
+                      >
+                        {publishingId === question.id
+                          ? "Publishing..."
+                          : "Publish"}
+                      </button>
+                    )}
+                  <ContentDeleteAction
+                    deletion={deletion}
+                    item={question}
+                    disabled={
+                      saving || answersBusy || !!publishingId || !!editingId
+                    }
+                    onDeleted={async () => {
+                      if (questions.length === 1 && page > 0) {
+                        setPage((current) => current - 1);
+                      } else {
+                        await loadQuestions(page);
+                      }
+                    }}
+                  />
                 </div>
               </article>
             ))}
@@ -513,7 +657,13 @@ export default function QuestionsAdmin() {
             <button
               type="button"
               className="admin-secondary-action"
-              disabled={page === 0 || saving || answersBusy}
+              disabled={
+                page === 0 ||
+                saving ||
+                answersBusy ||
+                !!publishingId ||
+                deleting
+              }
               onClick={() => setPage((current) => current - 1)}
             >
               Previous
@@ -525,7 +675,11 @@ export default function QuestionsAdmin() {
               type="button"
               className="admin-secondary-action"
               disabled={
-                (page + 1) * PAGE_SIZE >= total || saving || answersBusy
+                (page + 1) * PAGE_SIZE >= total ||
+                saving ||
+                answersBusy ||
+                !!publishingId ||
+                deleting
               }
               onClick={() => setPage((current) => current + 1)}
             >

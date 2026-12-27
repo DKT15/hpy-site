@@ -4,6 +4,11 @@ import { supabase } from "../lib/supabase";
 
 import AppLoading from "../components/AppLoading";
 import ContentImageUploader from "./ContentImageUploader";
+import {
+  useContentDeletion,
+  ContentDeleteAction,
+  ContentDeleteNotice,
+} from "./ContentDeleteAction";
 
 const EMPTY_FORM = {
   name: "",
@@ -35,6 +40,9 @@ export default function TopicsAdmin() {
   const [loading, setLoading] = useState(true);
 
   const [saving, setSaving] = useState(false);
+
+  const deletion = useContentDeletion("topic");
+  const deleting = !!deletion.deletingId;
 
   const [error, setError] = useState("");
 
@@ -120,6 +128,7 @@ export default function TopicsAdmin() {
   }
 
   function handleEdit(topic) {
+    if (saving || deleting) return;
     setEditingId(topic.id);
 
     setEditingImageUrl(topic.image_url ?? null);
@@ -182,6 +191,7 @@ export default function TopicsAdmin() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (saving || deleting) return;
 
     setSaving(true);
     setError("");
@@ -462,7 +472,7 @@ export default function TopicsAdmin() {
           <button
             type="submit"
             className="admin-primary-action"
-            disabled={saving}
+            disabled={saving || deleting}
           >
             {saving ? "Saving..." : editingId ? "Save changes" : "Create topic"}
           </button>
@@ -481,6 +491,8 @@ export default function TopicsAdmin() {
             {topics.length} {topics.length === 1 ? "topic" : "topics"}
           </p>
         </div>
+
+        <ContentDeleteNotice deletion={deletion} editing={!!editingId} />
 
         {topics.length === 0 ? (
           <div className="admin-empty-state">
@@ -523,9 +535,20 @@ export default function TopicsAdmin() {
                     type="button"
                     className="admin-secondary-action"
                     onClick={() => handleEdit(topic)}
+                    disabled={saving || deleting}
                   >
                     Edit
                   </button>
+                  <ContentDeleteAction
+                    deletion={deletion}
+                    item={topic}
+                    disabled={saving || !!editingId}
+                    onDeleted={() =>
+                      setTopics((current) =>
+                        current.filter((value) => value.id !== topic.id),
+                      )
+                    }
+                  />
                 </div>
               </article>
             ))}
