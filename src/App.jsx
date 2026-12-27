@@ -22,6 +22,7 @@ import TopicsAdmin from "./admin/TopicsAdmin";
 import CoursesAdmin from "./admin/CoursesAdmin";
 import LessonsAdmin from "./admin/LessonsAdmin";
 import QuestionsAdmin from "./admin/QuestionsAdmin";
+import DailyChallengesAdmin from "./admin/DailyChallengesAdmin";
 
 import { supabase } from "./lib/supabase";
 
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="courses" element={<CoursesAdmin />} />
           <Route path="lessons" element={<LessonsAdmin />} />
           <Route path="questions" element={<QuestionsAdmin />} />
+          <Route path="daily" element={<DailyChallengesAdmin />} />
         </Route>
       </Route>
     </Routes>

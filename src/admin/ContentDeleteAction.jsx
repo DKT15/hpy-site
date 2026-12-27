@@ -15,6 +15,7 @@ function canDelete(contentType, status) {
   return contentType === "question" || ["draft", "archived"].includes(status);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useContentDeletion(contentType) {
   const busyRef = useRef(false);
   const [deletingId, setDeletingId] = useState(null);

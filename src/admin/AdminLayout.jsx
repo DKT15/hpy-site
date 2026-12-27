@@ -16,7 +16,10 @@ export default function AdminLayout() {
           </div>
         </Link>
 
-        <nav className="admin-nav" aria-label="Admin navigation">
+        <nav
+          className="admin-nav admin-nav-with-daily"
+          aria-label="Admin navigation"
+        >
           <NavLink
             to="/admin"
             end
@@ -61,6 +64,16 @@ export default function AdminLayout() {
             }
           >
             Questions
+          </NavLink>
+
+          <NavLink
+            to="/admin/daily"
+            aria-label="Daily Challenges"
+            className={({ isActive }) =>
+              isActive ? "admin-nav-link active" : "admin-nav-link"
+            }
+          >
+            Daily
           </NavLink>
 
           <Link to="/learn" className="admin-view-site">

@@ -1,0 +1,165 @@
+/* Scoped to the manual scheduling editor. Shared admin styles are unchanged. */
+.admin-scheduler-heading,
+.admin-scheduler-pool-heading,
+.admin-scheduler-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.admin-scheduler-heading h2 {
+  font-family: Georgia, serif;
+  font-size: 1.8rem;
+  margin: 0 0 6px;
+}
+.admin-scheduler-heading p,
+.admin-scheduler-note {
+  color: #4e5d64;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+.admin-scheduler-editor {
+  border-top: 1px solid #e5dfd3;
+  margin-top: 24px;
+  padding-top: 22px;
+}
+.admin-scheduler-date-form,
+.admin-scheduler-search {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-scheduler-date-form .admin-field,
+.admin-scheduler-search .admin-field {
+  flex: 1 1 180px;
+  max-width: 440px;
+}
+.admin-scheduler-search .admin-secondary-action {
+  min-height: 46px;
+}
+.admin-scheduler-loaded {
+  display: grid;
+  gap: 24px;
+  margin-top: 22px;
+}
+.admin-scheduler-status {
+  justify-content: flex-start;
+  padding: 14px;
+  border-radius: 9px;
+  background: #f1e6c9;
+}
+.admin-scheduler-status h3,
+.admin-scheduler-section h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+}
+.admin-scheduler-section {
+  display: grid;
+  gap: 12px;
+}
+.admin-scheduler-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.admin-scheduler-question {
+  padding: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #f8f3e7;
+  border-radius: 10px;
+}
+.admin-scheduler-question-main {
+  min-width: 0;
+  flex: 1 1 230px;
+  overflow-wrap: anywhere;
+}
+.admin-scheduler-question h4 {
+  margin: 0 0 7px;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.admin-scheduler-type {
+  margin: 0 0 6px;
+  color: #4e5d64;
+  font-size: 0.82rem;
+}
+.admin-scheduler-preview summary {
+  color: #1f5a5f;
+  font-weight: 750;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.admin-scheduler-preview img {
+  display: block;
+  width: min(100%, 320px);
+  max-height: 230px;
+  object-fit: contain;
+  object-position: left center;
+  margin-top: 10px;
+  border-radius: 7px;
+}
+.admin-scheduler-question-actions,
+.admin-scheduler-save-actions,
+.admin-scheduler-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin-scheduler-question-actions .admin-secondary-action {
+  padding-inline: 11px;
+}
+.admin-scheduler-warning {
+  color: #873f37;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.admin-scheduler-cancel {
+  min-height: 46px;
+  font: inherit;
+  font-weight: 800;
+  color: #873f37;
+  border: 1px solid #c9958e;
+  border-radius: 9px;
+  background: #fffdf8;
+  padding: 0 15px;
+  cursor: pointer;
+}
+.admin-scheduler button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.admin-scheduler button:focus-visible,
+.admin-scheduler a:focus-visible,
+.admin-scheduler summary:focus-visible {
+  outline: 3px solid #a98114;
+  outline-offset: 3px;
+}
+@media (max-width: 680px) {
+  .admin-scheduler-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-scheduler-date-form .admin-field,
+  .admin-scheduler-search .admin-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .admin-scheduler-question-main {
+    flex-basis: 100%;
+  }
+  .admin-scheduler-question button {
+    min-height: 44px;
+  }
+}

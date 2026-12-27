@@ -1,0 +1,264 @@
+/* Daily Challenge admin only. Shared Admin.css remains unchanged. */
+
+.admin-daily-admin .admin-section-heading {
+  align-items: center;
+}
+
+.admin-daily-range {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.admin-daily-date-fields {
+  max-width: 600px;
+}
+
+.admin-daily-range-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-daily-range .admin-message {
+  margin: 0;
+}
+
+.admin-daily-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-daily-metrics .admin-content-card {
+  gap: 6px;
+}
+
+.admin-daily-metrics strong {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.admin-daily-metrics span {
+  color: #4e5d64;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.admin-daily-muted {
+  color: #4e5d64;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.admin-daily-warning {
+  padding: 12px 14px;
+  color: #755c16;
+  background: #f3e7bd;
+  border-radius: 9px;
+  line-height: 1.5;
+}
+
+.admin-daily-date-list {
+  margin-top: 28px;
+  min-width: 0;
+}
+
+.admin-daily-date-list > h3 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+}
+
+.admin-daily-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #dedacf;
+  border-radius: 10px;
+}
+
+.admin-daily-table {
+  width: 100%;
+  min-width: 670px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.admin-daily-table th,
+.admin-daily-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5dfd3;
+  vertical-align: top;
+}
+
+.admin-daily-table thead th {
+  color: #061f31;
+  background: #f1e6c9;
+  font-size: 0.82rem;
+}
+
+.admin-daily-table tbody th {
+  white-space: nowrap;
+}
+
+.admin-daily-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.admin-daily-table th > small,
+.admin-daily-table td > small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+.admin-daily-table .admin-status-badge {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.admin-daily-table .admin-status-badge.missing {
+  color: #873f37;
+  background: #f8e9e5;
+}
+
+.admin-daily-table .admin-status-badge.not-generated {
+  color: #4e5d64;
+  background: #e7e7e4;
+}
+
+.admin-daily-warning-text {
+  color: #873f37;
+}
+
+.admin-daily-table .admin-daily-preview-row > td {
+  background: #f8f3e7;
+  padding: 22px;
+}
+
+.admin-daily-preview h3 {
+  margin: 0 0 5px;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.admin-daily-preview > p {
+  margin: 0 0 16px;
+}
+
+.admin-daily-question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-daily-question {
+  padding: 18px;
+  background: #fffdf8;
+  border: 1px solid #e5dfd3;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-daily-question h4 {
+  margin: 0 0 10px;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.admin-daily-question-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #4e5d64;
+  font-size: 0.82rem;
+}
+
+.admin-daily-question-image {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+  object-position: left center;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+
+.admin-daily-answers {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.admin-daily-answers li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e5dfd3;
+  border-radius: 7px;
+}
+
+.admin-daily-answers li.is-correct {
+  background: #e8f4eb;
+  border-color: #b7d7bf;
+  color: #25613e;
+}
+
+.admin-daily-answers strong {
+  font-size: 0.8rem;
+}
+
+.admin-daily-explanation {
+  margin: 14px 0 0;
+  color: #344953;
+  line-height: 1.55;
+}
+
+.admin-daily-admin button:focus-visible,
+.admin-daily-admin a:focus-visible,
+.admin-daily-table-scroll:focus-visible {
+  outline: 3px solid #a98114;
+  outline-offset: 3px;
+}
+
+/* Accommodate the added nav link without touching other shared styles. */
+@media (min-width: 681px) and (max-width: 1050px) {
+  .admin-nav-with-daily {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .admin-daily-admin .admin-section-heading {
+    align-items: flex-start;
+  }
+
+  .admin-daily-metrics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .admin-daily-metrics .admin-content-card {
+    padding: 16px;
+  }
+
+  .admin-daily-range-actions > button {
+    min-height: 44px;
+  }
+}

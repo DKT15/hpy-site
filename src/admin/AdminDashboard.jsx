@@ -162,6 +162,21 @@ export default function AdminDashboard() {
           ))}
         </div>
       </section>
+
+      <section className="admin-section">
+        <div className="admin-section-heading">
+          <div>
+            <h2>Daily Challenges</h2>
+          </div>
+          <Link to="/admin/daily" className="admin-primary-button">
+            Manage Daily Challenges
+          </Link>
+        </div>
+        <p className="admin-list-description">
+          Review upcoming and previous challenges, preview questions and monitor
+          the eligible question pool.
+        </p>
+      </section>
     </div>
   );
 }
