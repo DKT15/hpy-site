@@ -1,0 +1,44 @@
+.hpy-sound-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.85rem;
+}
+.hpy-sound-settings .hpy-sound-row {
+  justify-content: flex-start;
+  margin: 1rem 0 0;
+}
+.hpy-sound-row .hpy-sound-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #c8bfa9;
+  background: #fffdf6;
+  color: #10273a;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hpy-sound-switch span {
+  color: #24374b;
+  background: #eee8d9;
+  min-width: 2.4rem;
+  border-radius: 1rem;
+  padding: 0.15rem 0.4rem;
+  text-align: center;
+}
+.hpy-sound-switch[aria-checked="true"] span {
+  background: #f1c34c;
+  color: #10273a;
+}
+.hpy-sound-switch:hover {
+  border-color: #846523;
+}
+.hpy-sound-switch:focus-visible {
+  outline: 3px solid #246394;
+  outline-offset: 3px;
+}

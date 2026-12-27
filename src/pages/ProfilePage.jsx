@@ -1,9 +1,11 @@
+import SoundToggle from "../components/SoundToggle";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
 import ReportIssue from "../components/ReportIssue";
 import ChangePassword from "../components/ChangePassword";
+import DeleteAccount from "../components/DeleteAccount";
 import "../../styles/ProfilePage.css";
 
 export default function ProfilePage() {
@@ -404,9 +406,23 @@ export default function ProfilePage() {
         <ReportIssue reportType="bug" source="profile" />
       </section>
 
+      <section className="profile-card hpy-sound-settings">
+        <h2>Sound preferences</h2>
+        <p className="profile-card-copy">
+          Play sounds for answers and results in quizzes and Daily Challenges.
+          This setting applies to everyone using this browser.
+        </p>
+        <SoundToggle />
+      </section>
+
       <section className="profile-card hpy-account-security">
         <h2>Account security</h2>
         <ChangePassword key={user.id} userId={user.id} />
+        <DeleteAccount
+          key={`delete-${user.id}`}
+          userId={user.id}
+          disabled={saving || uploadingAvatar || loggingOut}
+        />
       </section>
 
       <section className="profile-account">

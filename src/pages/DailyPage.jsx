@@ -1,3 +1,5 @@
+import { prepareSound, playSound } from "../lib/quizSounds";
+import SoundToggle from "../components/SoundToggle";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -157,6 +159,7 @@ export default function DailyPage() {
 
     const question = challenge.questions[currentIndex];
 
+    prepareSound();
     setChecking(true);
     setError("");
 
@@ -179,6 +182,9 @@ export default function DailyPage() {
     const answerResult = Array.isArray(data) ? data[0] : data;
 
     setResult(answerResult);
+    if (typeof answerResult?.is_correct === "boolean") {
+      playSound(answerResult.is_correct ? "correct" : "incorrect");
+    }
 
     setResponses((current) => [
       ...current,
@@ -201,6 +207,7 @@ export default function DailyPage() {
      ======================================================= */
 
   async function finishChallenge() {
+    prepareSound();
     /*
       GUEST
 
@@ -224,6 +231,7 @@ export default function DailyPage() {
 
       setGuestAttemptStored(stored);
       setFinished(true);
+      playSound("complete");
 
       return;
     }
@@ -259,6 +267,7 @@ export default function DailyPage() {
     setCompletion(completionResult);
 
     setFinished(true);
+    playSound("complete");
     setSaving(false);
   }
 
@@ -295,6 +304,7 @@ export default function DailyPage() {
     return (
       <main className="daily-page">
         <section className="daily-panel">
+          <SoundToggle />
           <h1>Daily History Challenge</h1>
 
           <p>{error}</p>
@@ -435,6 +445,7 @@ export default function DailyPage() {
     return (
       <main className="daily-page">
         <section className="daily-panel">
+          <SoundToggle />
           <h1>{challenge.title ?? "Daily History Challenge"}</h1>
 
           <p>No questions are available for today&apos;s challenge.</p>
@@ -485,6 +496,7 @@ export default function DailyPage() {
       </section>
 
       <section className="daily-panel">
+        <SoundToggle />
         {question.image_url && (
           <img
             src={question.image_url}

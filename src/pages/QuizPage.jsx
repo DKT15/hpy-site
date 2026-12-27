@@ -1,3 +1,5 @@
+import { prepareSound, playSound } from "../lib/quizSounds";
+import SoundToggle from "../components/SoundToggle";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -121,6 +123,7 @@ export default function QuizPage() {
 
     const question = questions[currentIndex];
 
+    prepareSound();
     setChecking(true);
     setError("");
 
@@ -142,6 +145,9 @@ export default function QuizPage() {
     const answerResult = Array.isArray(data) ? data[0] : data;
 
     setResult(answerResult);
+    if (typeof answerResult?.is_correct === "boolean") {
+      playSound(answerResult.is_correct ? "correct" : "incorrect");
+    }
 
     setResponses((current) => [
       ...current,
@@ -159,6 +165,7 @@ export default function QuizPage() {
   }
 
   async function finishQuiz() {
+    prepareSound();
     setSaving(true);
     setError("");
 
@@ -188,6 +195,7 @@ export default function QuizPage() {
       setGuestAttemptStored(stored);
 
       setFinished(true);
+      playSound("complete");
       setSaving(false);
 
       return;
@@ -212,6 +220,7 @@ export default function QuizPage() {
 
     setCompletion(completionResult);
     setFinished(true);
+    playSound("complete");
     setSaving(false);
   }
 
@@ -396,6 +405,7 @@ export default function QuizPage() {
       </section>
 
       <section className="quiz-panel">
+        <SoundToggle />
         <div className="quiz-heading">
           <p className="quiz-kicker">{lessonName}</p>
 

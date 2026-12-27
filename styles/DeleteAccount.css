@@ -1,0 +1,82 @@
+.hpy-delete {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dad4c7;
+}
+.hpy-delete button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #c9bfaa;
+  border-radius: 0.65rem;
+  background: #f6efdc;
+  color: #10273a;
+  padding: 0.75rem 1rem;
+}
+.hpy-delete .hpy-delete-open {
+  color: #912e24;
+  background: transparent;
+  border-color: #c99890;
+}
+.hpy-delete dialog {
+  color: #10273a;
+  background: #fffdf7;
+  border: 0;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  box-sizing: border-box;
+  width: min(94vw, 31rem);
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+}
+.hpy-delete dialog::backdrop {
+  background: rgb(5 24 41 / 65%);
+}
+.hpy-delete form,
+.hpy-delete label {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.hpy-delete label {
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.hpy-delete dialog :is(p, h2) {
+  margin: 0;
+  line-height: 1.45;
+}
+.hpy-delete input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #968d80;
+  color: #10273a;
+  background: white;
+}
+.hpy-delete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.hpy-delete button[type="submit"] {
+  color: white;
+  background: #922f25;
+  border-color: #922f25;
+}
+.hpy-delete button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.hpy-delete [role="alert"] {
+  color: #922f25;
+}
+.hpy-delete :focus-visible {
+  outline: 3px solid #20639b;
+  outline-offset: 3px;
+}
