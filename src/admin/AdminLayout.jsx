@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import "../../styles/Admin.css";
+import "../../styles/ReportsAdmin.css";
 
 export default function AdminLayout() {
   return (
@@ -17,7 +18,7 @@ export default function AdminLayout() {
         </Link>
 
         <nav
-          className="admin-nav admin-nav-with-daily"
+          className="admin-nav admin-nav-with-daily admin-nav-with-reports"
           aria-label="Admin navigation"
         >
           <NavLink
@@ -74,6 +75,15 @@ export default function AdminLayout() {
             }
           >
             Daily
+          </NavLink>
+
+          <NavLink
+            to="/admin/reports"
+            className={({ isActive }) =>
+              isActive ? "admin-nav-link active" : "admin-nav-link"
+            }
+          >
+            Reports
           </NavLink>
 
           <Link to="/learn" className="admin-view-site">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
+import ReportIssue from "../components/ReportIssue";
 import "/styles/QuizPage.css";
 
 const PENDING_GUEST_ATTEMPT_KEY = "histopository_pending_guest_lesson_attempt";
@@ -496,6 +497,13 @@ export default function QuizPage() {
             </button>
           )}
         </div>
+
+        <ReportIssue
+          key={question.id}
+          reportType="question"
+          source="lesson_quiz"
+          questionId={question.id}
+        />
       </section>
     </main>
   );

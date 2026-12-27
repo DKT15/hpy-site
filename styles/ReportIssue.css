@@ -1,0 +1,135 @@
+/* Scoped feedback controls; existing quiz and profile styles are unchanged. */
+.hpy-report {
+  margin-top: 18px;
+  min-width: 0;
+  color: #102b39;
+}
+
+.hpy-profile-support {
+  margin: 24px 0;
+}
+
+.hpy-report .hpy-report-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 2px;
+  background: transparent;
+  border: 0;
+  color: #24616a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hpy-report-panel {
+  background: #f6f1e5;
+  border: 1px solid #dedacf;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.hpy-report-panel h3 {
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  margin: 0 0 14px;
+  color: #102b39;
+}
+
+.hpy-report-panel p {
+  line-height: 1.55;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hpy-report-form {
+  display: grid;
+  gap: 10px;
+}
+
+.hpy-report-form label {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.hpy-report-form select,
+.hpy-report-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 1rem;
+  color: #102b39;
+  background: #fff;
+  border: 1px solid #bfc5c3;
+  border-radius: 8px;
+}
+
+.hpy-report-form textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.hpy-report .hpy-report-hint {
+  color: #4e5d64;
+  font-size: 0.83rem;
+}
+
+.hpy-report .hpy-report-submit,
+.hpy-report .hpy-report-secondary {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #e7b837;
+  color: #102b39;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hpy-report .hpy-report-secondary {
+  margin-top: 12px;
+  background: #fffaf0;
+  border-color: #d7cdb6;
+}
+
+.hpy-report button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.hpy-report :is(button, select, textarea):focus-visible {
+  outline: 3px solid #956c09;
+  outline-offset: 2px;
+}
+
+.hpy-report .hpy-report-error,
+.hpy-report .hpy-report-success {
+  padding: 12px;
+  border-radius: 8px;
+  color: #803b31;
+  background: #f8e6e2;
+}
+
+.hpy-report .hpy-report-success {
+  color: #216244;
+  background: #e2efe4;
+}
+
+@media (max-width: 540px) {
+  .hpy-report-panel {
+    padding: 14px;
+  }
+
+  .hpy-report .hpy-report-submit {
+    width: 100%;
+  }
+}

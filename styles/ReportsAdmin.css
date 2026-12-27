@@ -1,0 +1,255 @@
+/* Scoped to the Reports admin page and its additional nav item. */
+.hpy-admin-reports .admin-section-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hpy-admin-report-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 680px;
+  margin-bottom: 20px;
+}
+
+.hpy-admin-reports label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.hpy-admin-reports select,
+.hpy-admin-reports textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #102b39;
+  background: #fff;
+  border: 1px solid #c4c9c6;
+  border-radius: 8px;
+  font: inherit;
+  padding: 11px 12px;
+  min-height: 44px;
+}
+
+.hpy-admin-reports textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.hpy-admin-report-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.hpy-admin-report-counts button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid #dedacf;
+  border-radius: 10px;
+  background: #f6f1e5;
+  color: #102b39;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hpy-admin-report-counts button[aria-pressed="true"] {
+  border: 2px solid #9b7417;
+  padding: 15px;
+  background: #f3e7bd;
+}
+
+.hpy-admin-report-counts strong {
+  font-family: Georgia, serif;
+  font-size: 1.85rem;
+}
+
+.hpy-admin-report-counts span,
+.hpy-admin-report-meta,
+.hpy-admin-report-id {
+  color: #4e5d64;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.hpy-admin-report-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.hpy-admin-report-card,
+.hpy-admin-report-empty {
+  border: 1px solid #dedacf;
+  border-radius: 12px;
+  background: #fffdfa;
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hpy-admin-report-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hpy-admin-report-heading h3,
+.hpy-admin-report-empty h3 {
+  font-family: Georgia, serif;
+  color: #102b39;
+  font-size: 1.2rem;
+  margin: 4px 0 6px;
+}
+
+.hpy-admin-report-heading p {
+  margin: 0;
+}
+
+.hpy-admin-report-status {
+  display: inline-block;
+  border-radius: 100px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #ecebe6;
+  color: #4e5d64;
+}
+
+.hpy-admin-report-status.is-open {
+  background: #f3e7bd;
+  color: #6b5210;
+}
+
+.hpy-admin-report-status.is-resolved {
+  background: #dfede2;
+  color: #246044;
+}
+
+.hpy-admin-report-question,
+.hpy-admin-report-details {
+  padding: 14px;
+  margin-top: 16px;
+  background: #f6f1e5;
+  border-radius: 8px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.hpy-admin-report-details {
+  background: #f6f6f3;
+}
+
+.hpy-admin-report-question p,
+.hpy-admin-report-details p {
+  margin: 6px 0 0;
+}
+
+.hpy-admin-report-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.hpy-admin-report-form select {
+  max-width: 300px;
+}
+
+.hpy-admin-report-actions,
+.hpy-admin-report-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hpy-admin-report-pagination {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.hpy-admin-report-delete,
+.hpy-admin-report-secondary {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fffaf0;
+  border: 1px solid #d7cdb6;
+  font: inherit;
+  font-weight: 650;
+  color: #102b39;
+  cursor: pointer;
+}
+
+.hpy-admin-report-delete {
+  color: #803b31;
+}
+
+.hpy-admin-reports button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hpy-admin-reports :is(button, textarea, select):focus-visible {
+  outline: 3px solid #956c09;
+  outline-offset: 2px;
+}
+
+.admin-nav-with-reports {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 681px) and (max-width: 1200px) {
+  .admin-nav-with-reports {
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 540px) {
+  .hpy-admin-report-filters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .hpy-admin-report-counts {
+    gap: 6px;
+  }
+
+  .hpy-admin-report-counts button {
+    padding: 9px;
+  }
+
+  .hpy-admin-report-counts button[aria-pressed="true"] {
+    padding: 8px;
+  }
+
+  .hpy-admin-report-counts strong {
+    font-size: 1.35rem;
+  }
+
+  .hpy-admin-report-counts span {
+    font-size: 0.77rem;
+  }
+
+  .hpy-admin-report-card {
+    padding: 14px;
+  }
+
+  .hpy-admin-report-actions button {
+    min-height: 44px;
+  }
+}
+
+.hpy-admin-report-review {
+  margin-top: 16px;
+}

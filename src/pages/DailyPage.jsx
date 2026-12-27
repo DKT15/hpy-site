@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import "/styles/DailyPage.css";
 import AppLoading from "../components/AppLoading";
+import ReportIssue from "../components/ReportIssue";
 
 const PENDING_GUEST_DAILY_KEY = "histopository_pending_guest_daily_attempt";
 
@@ -579,6 +580,13 @@ export default function DailyPage() {
             </button>
           )}
         </div>
+
+        <ReportIssue
+          key={question.id}
+          reportType="question"
+          source="daily_challenge"
+          questionId={question.id}
+        />
       </section>
     </main>
   );

@@ -177,6 +177,19 @@ export default function AdminDashboard() {
           the eligible question pool.
         </p>
       </section>
+      <section className="admin-section">
+        <div className="admin-section-heading">
+          <div>
+            <h2>Learner reports</h2>
+          </div>
+          <Link to="/admin/reports" className="admin-primary-button">
+            Manage reports
+          </Link>
+        </div>
+        <p className="admin-list-description">
+          Review reported questions and bugs, and track their resolution.
+        </p>
+      </section>
     </div>
   );
 }

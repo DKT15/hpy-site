@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
+import ReportIssue from "../components/ReportIssue";
 import "../../styles/ProfilePage.css";
 
 export default function ProfilePage() {
@@ -392,6 +393,14 @@ export default function ProfilePage() {
             })}
           </div>
         )}
+      </section>
+
+      <section className="profile-card hpy-profile-support">
+        <h2>Help and feedback</h2>
+        <p className="profile-card-copy">
+          Found something that is not working? Let us know.
+        </p>
+        <ReportIssue reportType="bug" source="profile" />
       </section>
 
       <section className="profile-account">
