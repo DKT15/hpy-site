@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
@@ -41,7 +41,9 @@ export default function ResetPasswordPage() {
 
   const [error, setError] = useState("");
 
-  const [success, setSuccess] = useState(false);
+  const navigate = useNavigate();
+  const busy = useRef(false);
+  const [finishing, setFinishing] = useState(false);
 
   /* =======================================================
      VERIFY PASSWORD RECOVERY SESSION
@@ -184,29 +186,71 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     setError("");
 
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
-
-    if (error) {
-      setError(error.message);
-
-      setSaving(false);
-
+    let user;
+    let updated = false;
+    try {
+      const { data, error: updateError } = await supabase.auth.updateUser({
+        password,
+      });
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+      updated = true;
+      user = data?.user;
+    } catch {
+      setError(
+        "Could not confirm the password reset. Check your connection and try signing in.",
+      );
       return;
+    } finally {
+      if (!updated) {
+        busy.current = false;
+        setSaving(false);
+      }
     }
 
-    setSuccess(true);
+    // The reset may already have succeeded. Never resubmit it on login failure.
+    setFinishing(true);
     setPassword("");
-    setSaving(false);
+    setShowPassword(false);
+
+    const login = () => navigate("/login", { replace: true });
+
+    // Recovery sessions are exempt from current-password verification.
+    // Replace this session with an ordinary password sign-in before continuing.
+    try {
+      const { error: logoutError } = await supabase.auth.signOut({
+        scope: "local",
+      });
+      if (logoutError || !user?.email || !user.id) return login();
+
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: user.email,
+          password,
+        });
+
+      if (signInError || !data?.session) return login();
+      if (data.session.user?.id !== user.id) {
+        await supabase.auth.signOut({ scope: "local" });
+        return login();
+      }
+    } catch {
+      return login();
+    }
+
+    navigate("/profile", { replace: true });
   }
 
-  /* =======================================================
-     LOADING
-     ======================================================= */
+  if (finishing) {
+    return <AppLoading message="Password updated. Signing you in..." />;
+  }
 
   if (loadingSession) {
     return <AppLoading message="Checking your reset link..." />;
@@ -257,40 +301,6 @@ export default function ResetPasswordPage() {
   }
 
   /* =======================================================
-     SUCCESS
-     ======================================================= */
-
-  if (success) {
-    return (
-      <main className="auth-page">
-        <section className="auth-card auth-signed-in">
-          <Link to="/" className="auth-brand">
-            <img src="/histopository-logo.png" alt="" />
-
-            <span>Histopository</span>
-          </Link>
-
-          <div className="auth-success-icon">✓</div>
-
-          <h1>Password updated</h1>
-
-          <p>Your new password has been saved successfully.</p>
-
-          <div className="auth-signed-actions">
-            <Link to="/learn" className="auth-primary-link">
-              Continue learning
-            </Link>
-
-            <Link to="/profile" className="auth-secondary-link">
-              View profile
-            </Link>
-          </div>
-        </section>
-      </main>
-    );
-  }
-
-  /* =======================================================
      RESET FORM
      ======================================================= */
 
@@ -321,6 +331,7 @@ export default function ResetPasswordPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="new-password"
+              disabled={saving}
               minLength={6}
               required
             />

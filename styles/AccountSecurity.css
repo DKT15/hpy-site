@@ -1,0 +1,94 @@
+/* Account controls only. ProfilePage.css is not changed. */
+.hpy-account-security {
+  margin: 24px 0;
+  min-width: 0;
+}
+
+.hpy-change-password {
+  margin-top: 12px;
+}
+
+.hpy-change-password .hpy-password-toggle {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+.hpy-password-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  background: #f6f1e5;
+  border: 1px solid #dedacf;
+  border-radius: 12px;
+  padding: 18px;
+  color: #102b39;
+  max-width: 560px;
+}
+
+.hpy-password-form label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.hpy-password-form input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  color: #102b39;
+  background: #fff;
+  border: 1px solid #bfc5c3;
+  border-radius: 8px;
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.hpy-password-form .profile-primary-button {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.hpy-change-password .hpy-password-hint {
+  font-size: 0.85rem;
+  margin: 0 0 4px;
+  color: #4e5d64;
+  line-height: 1.55;
+}
+
+.hpy-change-password .hpy-password-error,
+.hpy-change-password .hpy-password-success {
+  color: #803b31;
+  background: #f8e6e2;
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.hpy-change-password .hpy-password-success {
+  color: #216244;
+  background: #e2efe4;
+  margin-top: 12px;
+}
+
+.hpy-change-password :is(input, button):focus-visible {
+  outline: 3px solid #956c09;
+  outline-offset: 2px;
+}
+
+.hpy-change-password button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 540px) {
+  .hpy-password-form {
+    padding: 14px;
+  }
+
+  .hpy-password-form .profile-primary-button {
+    width: 100%;
+  }
+}

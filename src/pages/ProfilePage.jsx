@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import AppLoading from "../components/AppLoading";
 import ReportIssue from "../components/ReportIssue";
+import ChangePassword from "../components/ChangePassword";
 import "../../styles/ProfilePage.css";
 
 export default function ProfilePage() {
@@ -401,6 +402,11 @@ export default function ProfilePage() {
           Found something that is not working? Let us know.
         </p>
         <ReportIssue reportType="bug" source="profile" />
+      </section>
+
+      <section className="profile-card hpy-account-security">
+        <h2>Account security</h2>
+        <ChangePassword key={user.id} userId={user.id} />
       </section>
 
       <section className="profile-account">
